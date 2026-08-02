@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <!-- PC表示やスマホ表示の切り替えに柔軟に対応する設定 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>本格クリッカーゲーム - by hoi</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            margin-top: 30px;
+            background-color: #1a73e8; /* 青色の背景 */
+            color: white;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #click-btn {
+            font-size: 28px;
+            padding: 20px 40px;
+            cursor: pointer;
+            background-color: #ff9800;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            transition: 0.05s;
+            margin-bottom: 20px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #click-btn:active {
+            transform: scale(0.95);
+        }
+        .score-board {
+            font-size: 40px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .info {
+            font-size: 18px;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        .shop {
+            background-color: rgba(255, 255, 255, 0.1);
+            display: inline-block;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            max-width: 500px;
+            width: 90%;
+        }
+        .shop h2 {
+            margin-top: 0;
+            font-size: 22px;
+            text-align: center;
+        }
+        .shop-item {
+            margin: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .shop-item button {
+            padding: 8px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        .shop-item button:active {
+            background-color: #388E3C;
+        }
+        .footer {
+            margin-top: 30px;
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="score-board">スコア: <span id="score">0</span></div>
+    <div class="info">
+        1クリック: <span id="click-power-display">1</span> | 
+        自動増加(秒): <span id="auto-power-display">0</span>
+    </div>
+
+    <button id="click-btn">クリック！</button>
+
+    <div class="shop">
+        <h2>ショップ</h2>
+        
+        <div class="shop-item">
+            <div>
+                <div>クリック強化 (+1)</div>
+                <small>費用: <span id="click-cost">10</span></small>
+            </div>
+            <div>
+                <span>所持: <span id="click-lv">0</span></span>
+                <button id="buy-click">購入</button>
+            </div>
+        </div>
+
+        <div class="shop-item">
+            <div>
+                <div>超クリック強化 (+5)</div>
+                <small>費用: <span id="mega-click-cost">100</span></small>
+            </div>
+            <div>
+                <span>所持: <span id="mega-click-lv">0</span></span>
+                <button id="buy-mega-click">購入</button>
+            </div>
+        </div>
+
+        <div class="shop-item">
+            <div>
+                <div>自動アップグレード (+1/秒)</div>
+                <small>費用: <span id="auto-cost">50</span></small>
+            </div>
+            <div>
+                <span>所持: <span id="auto-lv">0</span></span>
+                <button id="buy-auto">購入</button>
+            </div>
+        </div>
+
+        <div class="shop-item">
+            <div>
+                <div>ウルトラ自動マシン (+5/秒)</div>
+                <small>費用: <span id="mega-auto-cost">300</span></small>
+            </div>
+            <div>
+                <span>所持: <span id="mega-auto-lv">0</span></span>
+                <button id="buy-mega-auto">購入</button>
+            </div>
+        </div>
+
+        <div class="shop-item">
+            <div>
+                <div>伝説の自動工場 (+20/秒)</div>
+                <small>費用: <span id="factory-cost">1200</span></small>
+            </div>
+            <div>
+                <span>所持: <span id="factory-lv">0</span></span>
+                <button id="buy-factory">購入</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Created by hoi
+    </div>
+
+    <script>
+        let score = 0;
+        let clickPower = 1;
+        let autoPower = 0;
+
+        let clickCost = 10, clickLv = 0;
+        let megaClickCost = 100, megaClickLv = 0;
+        let autoCost = 50, autoLv = 0;
+        let megaAutoCost = 300, megaAutoLv = 0;
+        let factoryCost = 1200, factoryLv = 0;
+
+        const scoreDisplay = document.getElementById('score');
+        const clickBtn = document.getElementById('click-btn');
+        const clickPowerDisplay = document.getElementById('click-power-display');
+        const autoPowerDisplay = document.getElementById('auto-power-display');
+        
+        const elements = {
+            clickCost: document.getElementById('click-cost'),
+            clickLv: document.getElementById('click-lv'),
+            megaClickCost: document.getElementById('mega-click-cost'),
+            megaClickLv: document.getElementById('mega-click-lv'),
+            autoCost: document.getElementById('auto-cost'),
+            autoLv: document.getElementById('auto-lv'),
+            megaAutoCost: document.getElementById('mega-auto-cost'),
+            megaAutoLv: document.getElementById('mega-auto-lv'),
+            factoryCost: document.getElementById('factory-cost'),
+            factoryLv: document.getElementById('factory-lv')
+        };
+
+        function updateDisplay() {
+            scoreDisplay.textContent = Math.floor(score);
+            clickPowerDisplay.textContent = clickPower;
+            autoPowerDisplay.textContent = autoPower;
+
+            elements.clickCost.textContent = clickCost;
+            elements.clickLv.textContent = clickLv;
+            elements.megaClickCost.textContent = megaClickCost;
+            elements.megaClickLv.textContent = megaClickLv;
+            elements.autoCost.textContent = autoCost;
+            elements.autoLv.textContent = autoLv;
+            elements.megaAutoCost.textContent = megaAutoCost;
+            elements.megaAutoLv.textContent = megaAutoLv;
+            elements.factoryCost.textContent = factoryCost;
+            elements.factoryLv.textContent = factoryLv;
+        }
+
+        clickBtn.addEventListener('click', function() {
+            score += clickPower;
+            updateDisplay();
+        });
+
+        document.getElementById('buy-click').addEventListener('click', function() {
+            if (score >= clickCost) {
+                score -= clickCost;
+                clickPower += 1;
+                clickLv += 1;
+                clickCost = Math.floor(clickCost * 1.5);
+                updateDisplay();
+            } else {
+                alert("スコアが足りません！");
+            }
+        });
+
+        document.getElementById('buy-mega-click').addEventListener('click', function() {
+            if (score >= megaClickCost) {
+                score -= megaClickCost;
+                clickPower += 5;
+                megaClickLv += 1;
+                megaClickCost = Math.floor(megaClickCost * 1.6);
+                updateDisplay();
+            } else {
+                alert("スコアが足りません！");
+            }
+        });
+
+        document.getElementById('buy-auto').addEventListener('click', function() {
+            if (score >= autoCost) {
+                score -= autoCost;
+                autoPower += 1;
+                autoLv += 1;
+                autoCost = Math.floor(autoCost * 1.7);
+                updateDisplay();
+            } else {
+                alert("スコアが足りません！");
+            }
+        });
+
+        document.getElementById('buy-mega-auto').addEventListener('click', function() {
+            if (score >= megaAutoCost) {
+                score -= megaAutoCost;
+                autoPower += 5;
+                megaAutoLv += 1;
+                megaAutoCost = Math.floor(megaAutoCost * 1.8);
+                updateDisplay();
+            } else {
+                alert("スコアが足りません！");
+            }
+        });
+
+        document.getElementById('buy-factory').addEventListener('click', function() {
+            if (score >= factoryCost) {
+                score -= factoryCost;
+                autoPower += 20;
+                factoryLv += 1;
+                factoryCost = Math.floor(factoryCost * 2.0);
+                updateDisplay();
+            } else {
+                alert("スコアが足りません！");
+            }
+        });
+
+        setInterval(function() {
+            if (autoPower > 0) {
+                score += autoPower;
+                updateDisplay();
+            }
+        }, 1000);
+
+        updateDisplay();
+    </script>
+
+</body>
+</html>
